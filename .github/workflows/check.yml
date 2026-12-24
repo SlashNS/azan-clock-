@@ -1,6 +1,9 @@
 # The same tests as the commit hook, plus the clock's real software in Espressif's chip emulator
 name: Check
-on: [push, pull_request]
+on:
+  push: { branches-ignore: ['dependabot/**'] }
+  pull_request:
+  workflow_dispatch:
 permissions: { contents: read }
 concurrency: { group: "${{ github.ref }}", cancel-in-progress: true }
 jobs:

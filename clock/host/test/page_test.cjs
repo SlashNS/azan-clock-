@@ -1,7 +1,7 @@
 // Drives the phone page in a real browser against the clock's own code
 const { chromium } = require(process.env.PW || 'playwright'); const fs = require('fs'); const out = process.env.SHOTS || '/tmp';
 (async () => {
-  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+  const b = await chromium.launch({ executablePath: process.env.CHROME || (require('fs').existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined), args: ['--no-sandbox'] });
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, timezoneId: 'America/Los_Angeles' })).newPage();
   const errs = []; p.on('pageerror', e => errs.push('page error: ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !/open-meteo|ERR_/.test(m.text() + m.location().url)) errs.push(m.text()); }); p.on('dialog', d => d.accept()); p.on('requestfailed', r => /localhost/.test(r.url()) && console.log('request failed', r.method(), r.url(), r.failure().errorText));
   const shot = n => p.screenshot({ path: `${out}/${n}.png` }); const api = u => p.evaluate(u => api(u), u);
