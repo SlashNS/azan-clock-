@@ -1,0 +1,36 @@
+node_modules/
+.DS_Store
+# private keys never go in the repo (the one for tests is public on purpose)
+*.pem
+*.p8
+*.p12
+*.jks
+*.key
+!clock/host/test/test-key.pem
+.env*
+# things that are built
+clock/build/
+clock/sdkconfig
+clock/sdkconfig.old
+clock/host/server
+clock/host/unit
+clock/host/screens
+clock/host/prayer_cli
+clock/host/sched_test
+clock/host/lvobj/
+clock/host/mbobj/
+clock/host/*.a
+clock/host/local.mk
+clock/host/lvgl
+app/.expo/
+app/dist/
+app/ios/
+app/android/
+app/*.tsbuildinfo
+app/expo-env.d.ts
+server/.wrangler/
+__pycache__/
+
+# drawn by tools/make_art.py on the way to the .z files, not used by the clock
+clock/components/ui/assets/bg_*.bin
+clock/components/ui/assets/ar_takbir.bin

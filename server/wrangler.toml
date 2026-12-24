@@ -1,0 +1,10 @@
+name = "azan-clock-updates"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+UPDATES_REPO = "SlashNS/azan-clock-updates"
+
+[observability]
+enabled = true

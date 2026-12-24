@@ -1,0 +1,5 @@
+menu "Azan clock"
+    config AZAN_EMULATOR
+        bool "Build for Espressif's QEMU emulator (no Wi-Fi radio)"
+        default n
+endmenu

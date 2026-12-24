@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14294d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Azan clock</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314294d'/%3E%3Cpath d='M16 4c4 4 8 6 8 12v11H8V16c0-6 4-8 8-12z' fill='%23d9b25f'/%3E%3C/svg%3E">
+<style>
+:root{--lapis:#14294d;--lapis2:#1d3a66;--gold:#d9b25f;--gold2:#8a6420;--ivory:#f6f0e3;--card:#fffdf8;--ink:#1c2740;--mute:#5d6577;--line:#e4dac5;--bad:#a3342a;--ok:#2d6a4a}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ivory);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}
+header{position:relative;background:var(--lapis);color:#f6ecd4;padding:calc(20px + env(safe-area-inset-top)) 20px 40px;text-align:center;overflow:hidden}
+header svg.lat{position:absolute;inset:0;width:100%;height:100%;opacity:.17}
+header svg.arch{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:22px;display:block}
+header>div{position:relative}
+.clock{font-size:clamp(52px,17vw,80px);font-weight:300;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.clock small{font-size:.32em;font-weight:500;margin-left:.2em;letter-spacing:.02em}
+.dates{margin-top:8px;color:#dfcf9f;font-size:15px}
+.next{margin-top:12px;font-size:17px}
+.next b{color:var(--gold);font-weight:600}
+main{max-width:640px;margin:0 auto;padding:4px 16px 24px}
+h2{font-size:19px;margin:24px 2px 10px;font-weight:650}
+h2:first-child{margin-top:14px}
+p{margin:0 0 10px}
+.note{color:var(--mute);font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden}
+.pad{padding:14px 16px}
+.row{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px 8px 16px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .grow{flex:1;min-width:0}
+.row .t{font-weight:600}
+.row .s{color:var(--mute);font-size:14px;overflow-wrap:anywhere}
+.row .time{font-variant-numeric:tabular-nums;font-size:19px;font-weight:600;white-space:nowrap}
+.row.now{background:linear-gradient(90deg,#f8ecc9,#fffdf8 85%)}
+.row.past .time,.row.past .t{color:var(--mute);font-weight:500}
+.ar{font-family:"Amiri","Noto Naskh Arabic","Geeza Pro",serif;color:var(--gold2);font-size:20px;margin-left:8px;font-weight:400}
+button{border:0;background:none;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+.pr{text-align:left;min-height:48px}
+.pr .s{display:flex;align-items:center;gap:2px}
+.pr .s svg{width:18px;height:18px;flex:none;color:var(--gold2)}
+.pr[aria-expanded=true] .s svg{transform:rotate(180deg)}
+.btn{background:var(--lapis2);color:#fff;border-radius:12px;padding:11px 18px;font-weight:600;min-height:44px}
+.btn.gold{background:var(--gold);color:#2b1f05}
+.btn.ghost{background:transparent;color:var(--lapis2);box-shadow:inset 0 0 0 1.5px #b9b3a4}
+.btn.bad{background:transparent;color:var(--bad);box-shadow:inset 0 0 0 1.5px #dcb3ad}
+.btn:disabled{opacity:.5}
+.btn.small{padding:7px 14px;min-height:40px;font-size:15px}
+.ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--lapis2)}
+.ic svg{width:22px;height:22px}
+.ic.on{background:#efe3c3;color:var(--gold2)}
+.ic.off{color:#a9a698}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:8px}
+.sw{appearance:none;-webkit-appearance:none;width:52px;height:32px;border-radius:32px;background:#c9c3b3;position:relative;transition:background .15s;flex:none;margin:0;cursor:pointer}
+.sw:after{content:"";position:absolute;width:26px;height:26px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .15s;box-shadow:0 1px 3px #0004}
+.sw:checked{background:var(--lapis2)}
+.sw:checked:after{left:23px}
+label.f{display:block;margin:12px 0 0}
+label.f>span,.lab{display:flex;justify-content:space-between;font-size:14.5px;color:var(--mute);margin-bottom:4px}
+input[type=text],input[type=url],input[type=password],input[type=number],input[type=time],select{width:100%;min-height:46px;padding:9px 12px;border:1.5px solid #cfc7b4;border-radius:11px;background:#fff;font-size:16px}
+input[type=range]{width:100%;accent-color:var(--lapis2);height:32px;margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.step{display:inline-flex;align-items:center;border:1.5px solid #cfc7b4;border-radius:11px;background:#fff}
+.step button{width:44px;height:42px;font-size:22px;color:var(--lapis2)}
+.step output{min-width:58px;text-align:center;font-variant-numeric:tabular-nums}
+.bar{height:6px;border-radius:6px;background:#e9e0cb;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--gold2);transition:width .4s}
+.days{display:flex;gap:6px;margin-top:10px}
+.days button{flex:1;height:44px;border-radius:12px;background:#efe8d7;font-weight:600;font-size:14px;color:var(--mute)}
+.days button[aria-pressed=true]{background:var(--lapis2);color:#fff}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{flex:1;min-height:56px;border-radius:14px;color:var(--mute);font-size:13px;font-weight:600}
+nav svg{display:block;width:24px;height:24px;margin:0 auto 2px}
+nav button[aria-current=page]{color:var(--lapis);background:#f3e7c8}
+#play{position:fixed;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));max-width:616px;margin:auto;background:var(--lapis);color:#f6ecd4;border-radius:16px;padding:10px 12px 10px 18px;display:none;align-items:center;gap:12px;z-index:6;box-shadow:0 8px 24px #0004}
+#play.show{display:flex}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:560px;margin:auto;background:#22304c;color:#fff;border-radius:12px;padding:12px 16px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;text-align:center}
+#toast.show{opacity:1}
+#toast.err{background:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 2px;text-align:center;border-top:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;font-weight:600;color:var(--mute);position:sticky;top:0;background:var(--card);border-top:0}
+tr.today td{background:#f8ecc9;font-weight:600}
+td:first-child{text-align:left;padding-left:12px}
+.res button{display:block;width:100%;text-align:left;padding:12px 16px;border-top:1px solid var(--line);min-height:52px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <svg class="lat" aria-hidden="true"><defs><pattern id="g" width="72" height="72" patternUnits="userSpaceOnUse"><g fill="none" stroke="#d9b25f" stroke-width="1.3"><path d="M36 9.5 43.8 17.3H54.7V28.2L62.5 36 54.7 43.8V54.7H43.8L36 62.5 28.2 54.7H17.3V43.8L9.5 36 17.3 28.2V17.3H28.2z"/><path d="M36 0V9.5M36 62.5V72M0 36H9.5M62.5 36H72M54.7 17.3 72 0M17.3 17.3 0 0M17.3 54.7 0 72M54.7 54.7 72 72"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>
+  <div><div class="clock" id="clk">--:--</div><div class="dates" id="dates">Connecting to the clock…</div><div class="next" id="next"></div></div>
+  <svg class="arch" viewBox="0 0 400 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22V3C70 3 150 12 200 20 250 12 330 3 400 3V22z" fill="#f6f0e3"/></svg>
+</header>
+<main id="main"></main>
+<div id="play" role="status"><div style="flex:1;min-width:0"><b id="pt"></b><div class="bar" style="background:#33507d"><i id="pb" style="width:0;background:#d9b25f"></i></div></div><button class="btn gold" id="ps">Stop</button></div>
+<div id="toast" role="alert"></div>
+<nav id="nav"></nav>
+<script>/*LINK*/</script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P5=['Fajr','Dhuhr','Asr','Maghrib','Isha'],P6=['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'],AR=['الفجر','الشروق','الظهر','العصر','المغرب','العشاء'];
+const I={today:'<path d="M12 3c3 3 6.5 4.6 6.5 9.5V21h-13v-8.500C5.500 7.600 9 6 12 3z"/><path d="M12 12.500V21"/>',azans:'<path d="M9 18V6l10-2.500v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/>',alarms:'<circle cx="12" cy="13" r="7.500"/><path d="M12 9v4l2.500 2M4 5.500 6.500 3M20 5.500 17.500 3"/>',setup:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>',bell:'<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15zM10 21h4"/>',belloff:'<path d="M6 16.500V11c0-1 .3-2 .7-2.800M9.500 5.500A6 6 0 0 1 18 11v4M4 3l16 18M15 18.500H4.500l1.500-2"/>',play:'<path d="M8 5.500v13l10.500-6.500z" fill="currentColor"/>',del:'<path d="M5 7h14M10 7V4.500h4V7M7 7l1 13h8l1-13"/>',down:'<path d="M12 4v11M7.500 11 12 15.500 16.500 11M5 20h14"/>',tick:'<path d="M5 12.500 10 17.500 19.500 7"/>',lamp:'<path d="M9 17.500h6M10 21h4M8.500 14.500a6 6 0 1 1 7 0l-.500 3h-6z"/>',open:'<path d="M8 10l4 4 4-4"/>'};
+const svg=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+// The private link to the clock (app/src/link.ts). This browser keeps its own key for the clock.
+let me=null;try{me=JSON.parse(localStorage.getItem('clock-key')||'null')}catch(e){}
+const rand=n=>crypto.getRandomValues(new Uint8Array(n));
+async function send(path,body,ms=15000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+  try{const r=await fetch('/api/'+path,{method:body===undefined?'GET':'POST',body,signal:c.signal});return{status:r.status,json:await r.json()}}catch(e){throw Error("The clock didn't answer. Is this phone on the same Wi-Fi?")}finally{clearTimeout(t)}}
+let link=me&&new ClockLink.Link(send,me.id,me.key);
+const keep=m=>{me=m;link=m&&new ClockLink.Link(send,m.id,m.key);try{m?localStorage.setItem('clock-key',JSON.stringify(m)):localStorage.removeItem('clock-key')}catch(e){}};
+let st=null,cfg=null,lib=null,meth=null,tab='today',open=-1,skew=0,queue=[],jobN=null,geo=null,found=[],mon=null,seen=0;
+async function api(path,body){
+  if(!link){if(!pairing)askPair();throw Error('Pair this phone first.')}
+  try{return await link.call(path,body)}catch(e){if(e instanceof ClockLink.Unpaired){keep(null);if(!pairing)askPair()}throw e}}
+// Files are too big to seal, so the clock gives out a pass for exactly one file
+async function sendFile(to,f,on){const {ticket}=await api('ticket',{to,size:f.size});return new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('POST','/api/'+to);x.setRequestHeader('X-Ticket',ticket);x.upload.onprogress=e=>on&&on(e.loaded/e.total);x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(e){}x.status===200?ok(j):no(Error(j.error||'The clock did not accept that file.'))};x.onerror=()=>no(Error('The clock stopped answering. Try again.'));x.send(f)})}
+// This phone needs the code from the clock's screen once
+let pairing=false;
+function askPair(msg){pairing=true;st=null;$('#nav').innerHTML='';$('#play').classList.remove('show');$('#next').textContent='';$('#clk').textContent='Azan clock';$('#dates').textContent='';
+  $('#main').innerHTML=`<h2>Pair this phone</h2><div class="card pad"><p>On the clock, open <b>Settings</b>, then <b>Phone setup</b>. Type the code you see there.</p><label class="f"><span>Code</span><input type="text" id="code" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000 000" style="font-size:26px;letter-spacing:.12em"></label><label class="f"><span>Name for this phone</span><input type="text" id="pn" maxlength="30" value="${/iPhone/.test(navigator.userAgent)?'iPhone':/iPad/.test(navigator.userAgent)?'iPad':/Android/.test(navigator.userAgent)?'Android phone':'Browser'}"></label><div class="acts"><button class="btn gold" id="pair">Pair</button></div>${msg?`<p class="note" role="alert">${esc(msg)}</p>`:''}</div>`}
+async function pairWith(code,name){try{const h=await send('hello'),k=await ClockLink.pair(send,rand,h.json.id,code);keep(k);pairing=false;await api('phones/name',{name:name||'Phone'});toast('Paired');history.replaceState(null,'','/');poll()}catch(e){askPair(e.message)}}
+let tt;function toast(m,bad){const e=$('#toast');e.textContent=m;e.className='show'+(bad?' err':'');clearTimeout(tt);tt=setTimeout(()=>e.className='',bad?5000:2400)}
+const run=f=>Promise.resolve().then(f).catch(e=>toast(e.message,true));
+const zone=()=>cfg&&cfg.tzname||undefined;
+function fmt(t,sec){try{return new Intl.DateTimeFormat('en-US',{timeZone:zone(),hour:'numeric',minute:'2-digit',hour12:!(cfg&&cfg.h24),...(sec||{})}).format(t*1000)}catch(e){return new Date(t*1000).toTimeString().slice(0,5)}}
+const mb=b=>b>=1e6?(b/1e6).toFixed(1)+' MB':Math.max(1,Math.round(b/1e3))+' KB',len=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+const left=s=>{s=Math.max(0,s);const h=Math.floor(s/3600),m=Math.ceil((s%3600)/60);return h?`${h} h ${m} min`:m<=1&&s<60?'less than a minute':`${m} min`};
+function head(){
+  if(!st)return;const now=Date.now()/1000+skew,p=fmt(now).split(' ');
+  $('#clk').innerHTML=st.timeOk?esc(p[0])+(p[1]?`<small>${esc(p[1])}</small>`:''):'--:--';
+  if(!st.timeOk){$('#dates').textContent='Setting the time…';return}
+  let d='';try{d=new Intl.DateTimeFormat('en-US',{timeZone:zone(),weekday:'long',month:'long',day:'numeric'}).format(now*1000)}catch(e){}
+  $('#dates').textContent=d+(st.hijri?`  ·  ${st.hijri.d} ${st.hijri.name} ${st.hijri.y}`:'');
+  $('#next').innerHTML=st.next&&st.next.i>=0?`<b>${P6[st.next.i]}</b> at ${esc(fmt(st.next.t))}, in ${left(st.next.t-now)}`:cfg&&!cfg.located?'Choose your city to see prayer times':'';
+}
+setInterval(head,1000);
+async function poll(){
+  if(pairing)return;
+  try{const s=await api('state');skew=s.now-Date.now()/1000;const first=!st,u0=st&&JSON.stringify(st.update);st=s;seen=Date.now();
+    if(!s.timeOk&&Math.abs(Date.now()/1000)>1.7e9){await api('time',{epoch:Math.floor(Date.now()/1000)})}
+    head();const pl=s.playing,on=pl.state!=='idle';$('#play').classList.toggle('show',on);
+    if(on){$('#pt').textContent=(pl.state==='azan'?P5[pl.which]+': ':pl.state==='alarm'?(cfg&&cfg.alarms[pl.which].label||'Alarm')+': ':pl.state==='notice'?P5[pl.which]+' soon: ':'')+pl.title;$('#pb').style.width=pl.pos*100+'%'}
+    if(jobN!==null&&s.job.done!==jobN){lib=await api('library');toast(s.job.ok?`${s.job.title||'Recording'} is ready`:s.job.msg,!s.job.ok);if(tab==='azans')draw()}
+    jobN=s.job.done;if(tab==='azans')jobs();
+    if(!s.job.busy&&queue.length){const q=queue.shift();await api('library/download',q).catch(e=>toast(e.message,true))}
+    if(tab==='setup'&&!first&&JSON.stringify(s.update)!==u0)updates();
+    if(first)await load();else if(tab==='today'&&!mon&&open<0&&!document.activeElement.matches('input,select'))draw();
+  }catch(e){if(pairing)return;if(Date.now()-seen>12000)$('#dates').textContent=st?'Looking for the clock…':e.message}
+  setTimeout(poll,document.hidden?8000:st&&(st.job.busy||st.update.busy)||queue.length||st&&st.playing.state!=='idle'?1000:3000)}
+async function load(){[cfg,lib,meth]=await Promise.all([api('settings'),api('library'),api('methods')]);if(!cfg.located||st.wifi&&st.wifi.mode==='ap')tab='setup';head();draw()}
+let sv;const save=(o,quiet)=>{clearTimeout(sv);return run(async()=>{await api('settings',o);cfg=await api('settings');lib=await api('library');const s=await api('state');st=s;skew=s.now-Date.now()/1000;head();if(!quiet)toast('Saved')})};
+const soon=(o)=>{clearTimeout(sv);sv=setTimeout(()=>save(o,true).then(()=>{if(tab!=='setup'||!document.activeElement.matches('input'))draw()}),500)};
+const pick=(v,auto)=>`<option value="">${auto}</option>`+lib.library.map(a=>`<option value="${esc(a.file)}"${a.file===v?' selected':''}>${esc(a.title)}</option>`).join('');
+const sw=(k,v,l)=>`<input type="checkbox" class="sw" role="switch" data-k="${k}"${v?' checked':''} aria-label="${esc(l)}">`;
+const rng=(k,v,l,a=1,b=100,u='%')=>`<label class="f"><span>${l}<output>${v}${u}</output></span><input type="range" min="${a}" max="${b}" value="${v}" data-k="${k}" data-u="${u}"></label>`;
+const step=(k,v,l,a,b,u)=>`<div style="margin-top:12px"><div class="lab">${l}</div><div class="step"><button data-step="${k}" data-d="-1" data-a="${a}" data-b="${b}" aria-label="Less">−</button><output data-o="${k}">${v>0&&a<0?'+':''}${v} ${u}</output><button data-step="${k}" data-d="1" data-a="${a}" data-b="${b}" aria-label="More">+</button></div></div>`;
+const V={};
+function updates(){const e=$('#upd');if(e)e.innerHTML=upd()}
+const upd=()=>{const u=st.update;return `<p>Version ${esc(st.version)}</p>${u.busy||u.pct===100?`<p class="note">${esc(u.msg)}. Keep the clock plugged in.</p><div class="bar"><i style="width:${u.pct}%"></i></div>`:`<p class="note">${esc(u.msg||'Updates come through the Azan Clock app.')}</p><div class="acts"><button class="btn small ghost" id="fw">Install from a file</button></div>`}`};
+async function phones(){const p=await api('phones'),e=$('#phs');if(e)e.innerHTML=p.map(x=>`<div class="row"><div class="grow"><div class="t">${esc(x.name)}</div>${x.me?'<div class="s">This phone</div>':''}</div><button class="btn small ghost" data-unpair="${esc(x.id)}" data-me="${x.me?1:''}">Remove</button></div>`).join('')}
+V.today=()=>{
+  if(mon)return month();
+  if(!st.times)return `<h2>Prayer times</h2><div class="card pad"><p>Choose your city and the clock works out the times itself, even without internet.</p><button class="btn gold" data-go="setup">Choose your city</button></div>`;
+  const now=Date.now()/1000+skew,nx=st.next.i;
+  return `<h2>Today in ${esc(cfg.city||'your city')}</h2><div class="card">`+P6.map((n,i)=>{const p=i===0?0:i-1,sun=i===1,c=cfg.prayers[p],past=st.times[i]<now;
+    return `<div class="row${i===nx&&!past?' now':past?' past':''}">${sun?`<div class="grow"><span class="t">${n}</span><span class="ar" lang="ar">${AR[i]}</span></div>`:`<button class="grow pr" data-open="${p}" aria-expanded="${open===p}"><span class="t">${n}</span><span class="ar" lang="ar">${AR[i]}</span><span class="s">${c.on?esc(lib.used[p]):'Silent'} ${svg('open')}</span></button>`}<div class="time">${esc(fmt(st.times[i]))}</div>${sun?'<span class="ic"></span>':`<button class="ic ${c.on?'on':'off'}" data-bell="${p}" aria-label="${n} azan ${c.on?'on':'off'}" aria-pressed="${c.on}">${svg(c.on?'bell':'belloff')}</button>`}</div>`+(sun?'':(open===p?`<div class="pad" style="padding-top:0"><label class="f" style="margin-top:0"><span>Azan</span><select data-k="prayers.${p}.azan">${pick(c.azan,'Choose for me')}</select></label>${rng(`prayers.${p}.vol`,c.vol,'Volume')}<div class="two">${step(`prayers.${p}.pre`,c.pre,'Chime before',0,60,'min')}${step(`adj.${i}`,cfg.adj[i],'Move the time',-60,60,'min')}</div><div class="acts"><button class="btn small" data-try="${p}">Hear it</button></div></div>`:''))}).join('')+`</div>
+  <div class="card"><div class="row"><div class="grow"><div class="t">Lamp</div><div class="s">The light behind the star screen</div></div><button class="ic ${st.lamp?'on':''}" data-lamp aria-label="Lamp">${svg('lamp')}</button></div><div class="row"><div class="grow"><div class="t">Qibla</div><div class="s">Clockwise from true north</div></div><div class="time">${st.qibla}°</div></div><div class="row"><div class="grow"><div class="t">Whole month</div></div><button class="btn small ghost" data-month>Open</button></div></div>
+  <p class="note">${esc((meth.find(m=>m.id===cfg.method)||{}).name)}, ${cfg.hanafi?'Hanafi':'standard'} Asr. Compare with your mosque and use “Move the time” if it differs.</p>`};
+const month=()=>`<h2>${new Date(Date.UTC(mon.y,mon.m-1,1)).toLocaleDateString('en-US',{month:'long',year:'numeric',timeZone:'UTC'})}</h2><div class="acts" style="margin:0 0 12px"><button class="btn small ghost" data-mon="-1">Previous</button><button class="btn small ghost" data-mon="1">Next</button><button class="btn small" data-mon="0">Close</button></div><div class="card" style="overflow-x:auto"><table><tr><th></th>${P6.map(n=>`<th>${n}</th>`).join('')}</tr>${mon.rows.map(r=>`<tr${st.date===`${mon.y}-${String(mon.m).padStart(2,'0')}-${String(r.d).padStart(2,'0')}`?' class="today"':''}><td>${r.d}<br><span class="s note" style="font-size:11.5px">${esc(r.h)}</span></td>${(r.t||[]).map(t=>`<td>${esc(fmt(t).replace(/ [AP]M/,''))}</td>`).join('')}</tr>`).join('')}</table></div>`;
+function jobs(){const e=$('#job');if(!e)return;const j=st.job;e.hidden=!j.busy&&!queue.length;if(!e.hidden)e.innerHTML=`<div class="pad"><b>${esc(j.title||'Recording')}</b><div class="note">${esc(j.busy&&j.msg||'Starting')}${queue.length?`, ${queue.length} waiting`:''}</div><div class="bar"><i style="width:${j.pct}%"></i></div></div>`;
+  document.querySelectorAll('[data-get]').forEach(b=>{const c=lib.catalog[b.dataset.get],w=queue.some(q=>q.url===c.url)||j.busy&&j.title===c.title;b.disabled=w;b.style.opacity=w?.4:1})}
+V.azans=()=>{const s=st.storage;return `<div class="card" id="job" hidden style="margin-top:14px"></div><h2>On your clock</h2>`+(lib.library.length?`<div class="card">${lib.library.map(a=>`<div class="row"><button class="ic on" data-play="${esc(a.file)}" aria-label="Hear ${esc(a.title)}">${svg('play')}</button><div class="grow"><div class="t">${esc(a.title)}</div><div class="s">${len(a.secs)}, ${mb(a.size)}${a.fajr?', for Fajr':''}${a.sd?', on the card':''}</div></div><button class="ic" data-del="${esc(a.file)}" aria-label="Delete ${esc(a.title)}">${svg('del')}</button></div>`).join('')}</div>`:`<div class="card pad">No recordings yet, so the clock plays a soft chime. Pick one below.</div>`)+`<p class="note">${mb(s.free)} free ${s.sd?'on the microSD card':'in the clock. A microSD card adds more'}.</p>
+  <h2>Get an azan</h2><div class="card">${lib.catalog.map((c,i)=>`<div class="row"><div class="grow"><div class="t">${esc(c.title)}</div><div class="s">${len(c.secs)}, ${mb(c.size)}${c.fajr?', for Fajr':''}</div></div>${c.have?`<span class="ic" style="color:var(--ok)" title="On your clock">${svg('tick')}</span>`:`<button class="ic on" data-get="${i}" aria-label="Download ${esc(c.title)}">${svg('down')}</button>`}</div>`).join('')}</div>
+  <p class="note">These come from a public collection on GitHub. The recordings belong to their muezzins and are for listening at home.</p>
+  <h2>Add your own</h2><div class="card pad"><label class="f" style="margin-top:0"><span>Name</span><input type="text" id="un" maxlength="60" placeholder="Azan Madinah"></label><label class="f"><span>Link to an MP3 file</span><input type="url" id="uu" placeholder="https://" autocapitalize="off" autocorrect="off"></label><div class="row" style="border:0;padding:8px 0"><div class="grow">This is a Fajr azan<div class="s">It has the extra line, so it only plays at Fajr</div></div><input type="checkbox" class="sw" role="switch" id="uf" aria-label="This is a Fajr azan"></div><div class="acts" style="margin-top:4px"><button class="btn" id="ul">Download the link</button><button class="btn ghost" id="up">Choose an MP3 on this phone</button><input type="file" id="ufile" accept=".mp3,audio/mpeg,audio/mp3" hidden></div></div>`};
+V.alarms=()=>`<h2>Alarms</h2>`+cfg.alarms.map((a,i)=>`<div class="card"><div class="row"><div class="grow"><div class="t">${esc(a.label||(a.mode?'Before Fajr':'Alarm '+(i+1)))}</div><div class="s">${a.mode?`${a.before} min before Fajr${a.ramadan?', in Ramadan':''}`:esc(new Date(Date.UTC(2020,0,1,a.hh,a.mm)).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'UTC',hour12:!cfg.h24}))}</div></div>${sw(`alarms.${i}.on`,a.on,'Alarm '+(i+1))}</div>${a.on?`<div class="pad" style="padding-top:0"><label class="f" style="margin-top:0"><span>Name</span><input type="text" maxlength="30" data-k="alarms.${i}.label" value="${esc(a.label)}"></label><label class="f"><span>Rings</span><select data-k="alarms.${i}.mode" data-n><option value="0"${a.mode?'':' selected'}>At a set time</option><option value="1"${a.mode?' selected':''}>Before Fajr</option></select></label>${a.mode?step(`alarms.${i}.before`,a.before,'How long before',5,240,'min')+`<div class="row" style="border:0;padding:12px 0 0"><div class="grow">Only in Ramadan</div>${sw(`alarms.${i}.ramadan`,a.ramadan,'Only in Ramadan')}</div>`:`<label class="f"><span>Time</span><input type="time" data-time="${i}" value="${String(a.hh).padStart(2,'0')}:${String(a.mm).padStart(2,'0')}"></label><div class="days">${['S','M','T','W','T','F','S'].map((d,k)=>`<button data-day="${i}.${k}" aria-pressed="${!!(a.days>>k&1)}" aria-label="${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][k]}">${d}</button>`).join('')}</div>`}<label class="f"><span>Sound</span><select data-k="alarms.${i}.sound">${pick(a.sound,'Soft chime')}</select></label>${rng(`alarms.${i}.vol`,a.vol,'Volume')}</div>`:''}</div>`).join('')+`
+  <div class="card pad">${step('snooze',cfg.snooze,'Snooze',1,60,'min')}<p class="note" style="margin-top:10px">Press the golden tip to snooze. Hold it to stop.</p></div>
+  <h2>Waking for Fajr</h2><div class="card"><div class="row"><div class="grow"><div class="t">Dawn light</div><div class="s">The screen and lamp brighten slowly before Fajr</div></div>${sw('dawn',cfg.dawn,'Dawn light')}</div>${cfg.dawn?`<div class="pad" style="padding-top:0">${step('dawnMin',cfg.dawnMin,'Starts before Fajr',5,60,'min')}</div>`:''}<div class="row"><div class="grow"><div class="t">Start softly</div><div class="s">Azans grow louder over a few seconds</div></div>${sw('fade',cfg.fade,'Start softly')}</div><div class="row"><div class="grow"><div class="t">Same loudness</div><div class="s">Evens out quiet and loud recordings</div></div>${sw('level',cfg.level,'Same loudness')}</div><div class="row"><div class="grow"><div class="t">Lamp glows with the azan</div></div>${sw('azanLight',cfg.azanLight,'Lamp glows with the azan')}</div></div>`;
+V.setup=()=>{const w=st.wifi||{},m=meth.find(x=>x.id===cfg.method)||{};return `<h2>Wi-Fi</h2><div class="card pad"><p>${w.mode==='sta'&&w.ip?`Connected to <b>${esc(w.ssid)}</b>. This page is at <b>http://${esc(w.host)}</b> or <b>http://${esc(w.ip)}</b>`:'Not connected yet. Choose your home Wi-Fi so the clock can set its time and download azans.'}</p><div id="nets"></div><div class="acts" style="margin-top:0"><button class="btn small ${w.mode==='sta'?'ghost':'gold'}" id="scan">Find networks</button></div></div>
+  <h2>Your city</h2><div class="card"><div class="pad">${cfg.located?`<p><b>${esc(cfg.city)}</b><br><span class="note">${cfg.lat.toFixed(3)}, ${cfg.lon.toFixed(3)}, ${esc(cfg.tzname)}</span></p>`:''}<input type="text" id="city" placeholder="Search for your city" autocomplete="off" aria-label="Search for your city"></div><div class="res" id="res"></div></div>
+  <h2>Prayer times</h2><div class="card pad"><label class="f" style="margin-top:0"><span>Calculation</span><select data-k="method" data-r>${meth.map(x=>`<option value="${x.id}"${x.id===cfg.method?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label><p class="note" style="margin:6px 0 0">${m.id==='custom'?'':`Fajr ${m.fajr}°, Isha ${m.ishaMin?m.ishaMin+' min after Maghrib':m.isha+'°'}`}</p>${m.id==='custom'?`<div class="two"><label class="f"><span>Fajr angle</span><input type="number" step="0.1" min="5" max="25" data-k="fajrAngle" data-n value="${cfg.fajrAngle}"></label><label class="f"><span>Isha angle</span><input type="number" step="0.1" min="5" max="25" data-k="ishaAngle" data-n value="${cfg.ishaAngle}"></label></div>${step('ishaMin',cfg.ishaMin,'Or Isha after Maghrib (0 uses the angle)',0,180,'min')}`:''}<label class="f"><span>Asr</span><select data-k="hanafi" data-b><option value="0"${cfg.hanafi?'':' selected'}>Standard (Shafi, Maliki, Hanbali)</option><option value="1"${cfg.hanafi?' selected':''}>Hanafi (later)</option></select></label><label class="f"><span>Short summer nights in the far north or south</span><select data-k="highLat" data-n>${['Middle of the night','One seventh of the night','By twilight angle'].map((n,i)=>`<option value="${i}"${i===cfg.highLat?' selected':''}>${n}</option>`).join('')}</select></label>${step('hijriAdj',cfg.hijriAdj,'Move the Hijri date',-3,3,'days')}</div>
+  <h2>Screen</h2><div class="card"><div class="pad" style="padding-bottom:4px">${rng('brightDay',cfg.brightDay,'Brightness by day',5)}${rng('brightNight',cfg.brightNight,'Brightness at night',0)}</div><div class="row"><div class="grow"><div class="t">Night follows Isha and Fajr</div></div>${sw('nightAuto',cfg.nightAuto,'Night follows Isha and Fajr')}</div>${cfg.nightAuto?'':`<div class="pad two" style="padding-top:0"><label class="f"><span>Night starts</span><input type="time" data-min="nightFrom" value="${hm(cfg.nightFrom)}"></label><label class="f"><span>Night ends</span><input type="time" data-min="nightTo" value="${hm(cfg.nightTo)}"></label></div>`}<div class="row"><div class="grow"><div class="t">24-hour time</div></div>${sw('h24',cfg.h24,'24-hour time')}</div></div>
+  <h2>Paired phones</h2><div class="card" id="phs"></div><p class="note">Only these phones can change this clock. To add one, open Settings, then Phone setup, on the clock.</p>
+  <h2>Software</h2><div class="card pad"><div id="upd">${upd()}</div><input type="file" id="fwf" accept=".bin" hidden><div class="bar" id="fwb" hidden><i style="width:0"></i></div></div>`};
+const hm=m=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
+function draw(){if(!cfg||!st)return;const y=scrollY;$('#main').innerHTML=V[tab]();$('#nav').innerHTML=[['today','Today'],['azans','Azans'],['alarms','Alarms'],['setup','Setup']].map(([k,n])=>`<button data-go="${k}"${k===tab?' aria-current="page"':''}>${svg(k)}${n}</button>`).join('');if(tab==='azans')jobs();if(tab==='setup')run(phones);scrollTo(0,y)}
+const get=k=>k.split('.').reduce((o,x)=>o[x],cfg);
+// arrays are sent whole, so nothing in them moves
+function patch(k,v){const q=k.split('.');if(q.length===1){cfg[k]=v;return{[k]:v}}const a=cfg[q[0]];if(q.length===2)a[q[1]]=v;else a[q[1]][q[2]]=v;return{[q[0]]:a}}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.go){tab=d.go;open=-1;mon=null;draw();scrollTo(0,0)}
+  else if(d.open!==undefined){open=open===+d.open?-1:+d.open;draw()}
+  else if(d.bell!==undefined)save(patch(`prayers.${d.bell}.on`,!cfg.prayers[d.bell].on)).then(draw);
+  else if(d.step){const v=Math.min(+d.b,Math.max(+d.a,get(d.step)+ +d.d*(d.step.endsWith('before')?5:1))),o=document.querySelector(`[data-o="${d.step}"]`);o.textContent=(v>0&&+d.a<0?'+':'')+v+' '+o.textContent.split(' ').pop();soon(patch(d.step,v))}
+  else if(d.day){const[i,k]=d.day.split('.');save(patch(`alarms.${i}.days`,cfg.alarms[i].days^(1<<k)),true).then(draw)}
+  else if(d.try!==undefined){const c=cfg.prayers[d.try],a=lib.library.find(x=>x.file===c.azan)||lib.library.find(x=>x.title===lib.used[d.try]);run(()=>api('play',{file:a?a.file:'',vol:c.vol}))}
+  else if(d.play)run(()=>api('play',{file:d.play,vol:60}));
+  else if(d.del){const a=lib.library.find(x=>x.file===d.del);if(confirm(`Delete “${a.title}” from the clock?`))run(async()=>{await api('library/delete',{file:d.del});lib=await api('library');draw()})}
+  else if(d.get!==undefined){const c=lib.catalog[d.get];queue.push({url:c.url,title:c.title,fajr:c.fajr});jobs();toast('Added to downloads')}
+  else if(d.lamp!==undefined)run(async()=>{await api('lamp',{});st=await api('state');draw()});
+  else if(d.month!==undefined)showMonth(+st.date.slice(0,4),+st.date.slice(5,7));
+  else if(d.mon!==undefined){if(d.mon==='0'){mon=null;draw()}else{let m=mon.m+ +d.mon,y=mon.y;if(m<1){m=12;y--}if(m>12){m=1;y++}showMonth(y,m)}}
+  else if(d.city!==undefined)setCity(found[d.city]);
+  else if(d.net!==undefined){const n=found.nets[d.net];$('#nets').innerHTML=`<label class="f"><span>Password for ${esc(n.ssid)}</span><input type="password" id="pw" autocomplete="off"></label><div class="acts"><button class="btn gold" id="join">Connect</button></div>`;found.net=n;$('#pw').focus()}
+  else if(b.id==='pair')pairWith($('#code').value,$('#pn').value.trim());
+  else if(d.unpair){if(confirm(d.me?'Remove this phone? You will need the code from the clock to come back.':'Remove this phone from the clock?'))run(async()=>{await api('phones/remove',{id:d.unpair});if(d.me){keep(null);askPair()}else await phones()})}
+  else if(b.id==='ps')run(()=>api('stop',{}));
+  else if(b.id==='scan'){b.disabled=true;b.textContent='Looking…';run(async()=>{const n=await api('wifi/scan').catch(()=>[]);found.nets=n;$('#nets').innerHTML=n.length?`<div class="res" style="margin:0 -16px 12px">${n.map((x,i)=>`<button data-net="${i}">${esc(x.ssid)} <span class="note">${x.lock?'':'open'}</span></button>`).join('')}</div>`:'<p class="note">No networks found. Move the clock closer to your router.</p>'}).finally(()=>{b.disabled=false;b.textContent='Find networks'})}
+  else if(b.id==='join'){run(async()=>{await api('wifi',{ssid:found.net.ssid,pass:$('#pw').value});$('#nets').innerHTML=`<p>The clock is connecting to <b>${esc(found.net.ssid)}</b>. Its screen shows when it's done.</p><p>Then put this phone back on that Wi-Fi and open <b>http://${esc(st.wifi.host)}</b></p>`})}
+  else if(b.id==='ul'){const u=$('#uu').value.trim(),n=$('#un').value.trim();if(!n||!u)return toast('Give it a name and a link',true);queue.push({url:u,title:n,fajr:$('#uf').checked});$('#uu').value='';$('#un').value='';jobs();toast('Added to downloads')}
+  else if(b.id==='up')$('#ufile').click();
+  else if(b.id==='fw')$('#fwf').click()});
+async function showMonth(y,m){run(async()=>{mon={y,m,rows:await api(`month?y=${y}&m=${m}`)};draw();scrollTo(0,0)})}
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(t.type==='range'){t.parentElement.querySelector('output').textContent=t.value+d.u}if(t.id==='city')search(t.value)});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+  if(t.id==='ufile'&&t.files[0]){const f=t.files[0],n=$('#un').value.trim()||f.name.replace(/\.mp3$/i,'');toast('Sending '+n);run(async()=>{await sendFile(`library/upload?title=${encodeURIComponent(n)}&fajr=${$('#uf').checked?1:0}`,f);t.value=''});return}
+  if(t.id==='fwf'&&t.files[0])return update(t.files[0]);
+  if(d.time!==undefined){const[h,m]=t.value.split(':');if(!m)return;cfg.alarms[d.time].hh=+h;return save(patch(`alarms.${d.time}.mm`,+m)).then(draw)}
+  if(d.min){const[h,m]=t.value.split(':');return m&&save(patch(d.min,+h*60+ +m))}
+  if(!d.k)return;const v=t.type==='checkbox'?t.checked:t.type==='range'||d.n!==undefined?+t.value:d.b!==undefined?t.value==='1':t.value;
+  save(patch(d.k,v)).then(()=>{if(t.type!=='range'&&t.type!=='text')draw()})});
+function update(f){const b=$('#fwb');b.hidden=false;run(async()=>{try{await sendFile('update',f,p=>b.firstChild.style.width=p*100+'%');toast('Installed. The clock is restarting.')}finally{b.hidden=true;$('#fwf').value=''}})}
+// Cities: a built-in list that works without internet, then Open-Meteo for smaller places
+const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const METHOD={US:'isna',CA:'isna',MX:'isna',SA:'makkah',YE:'makkah',EG:'egypt',LY:'egypt',SD:'egypt',SY:'egypt',LB:'egypt',IQ:'egypt',JO:'egypt',PS:'egypt',PK:'karachi',IN:'karachi',BD:'karachi',AF:'karachi',AE:'dubai',BH:'dubai',OM:'dubai',KW:'kuwait',QA:'qatar',TR:'turkey',SG:'singapore',MY:'malaysia',BN:'malaysia',ID:'indonesia',FR:'france',MA:'morocco',EH:'morocco',DZ:'algeria',TN:'tunisia',RU:'russia',IR:'tehran'};
+let sq=0,sd;function results(r,more){found=r;$('#res').innerHTML=r.map((c,i)=>`<button data-city="${i}">${esc(c.name)}<span class="note">, ${esc(c.place)}</span></button>`).join('')+(more?`<p class="note pad" style="margin:0">${more}</p>`:'')}
+async function search(q){const me=++sq;q=q.trim();if(q.length<2)return results([]);
+  if(!geo)geo=await fetch('/cities.json').then(r=>r.json()).catch(()=>null);if(me!==sq)return;const k=plain(q),local=[];
+  if(geo)for(const c of geo.c){const n=plain(c[0]);if(n.startsWith(k)||n.includes(' '+k)){local.push({name:c[0],place:c[1],cc:c[1],lat:c[2],lon:c[3],tz:geo.z[c[4]]});if(local.length>7)break}}
+  const cn=new Intl.DisplayNames(['en'],{type:'region'}),nice=c=>{try{return cn.of(c)}catch(e){return c}};local.forEach(c=>c.place=nice(c.cc));results(local,'Looking for more places…');clearTimeout(sd);
+  sd=setTimeout(async()=>{try{const j=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=8&language=en&format=json&name='+encodeURIComponent(q)).then(r=>r.json());if(me!==sq)return;const web=(j.results||[]).filter(c=>c.timezone).map(c=>({name:c.name,place:[c.admin1,c.country].filter(Boolean).join(', '),cc:c.country_code,lat:c.latitude,lon:c.longitude,tz:c.timezone}));results(web.length?web:local,web.length||local.length?'':'No match. Try a larger city nearby.')}catch(e){if(me===sq)results(local,local.length?'':'This phone has no internet here, so only large cities show. Try one nearby.')}},350)}
+async function setCity(c){const z=geo&&geo.t[c.tz];if(!z)return toast("The clock doesn't know that time zone. Try a larger city nearby.",true);const o={located:true,city:c.name,country:c.cc||'',lat:+c.lat,lon:+c.lon,tz:z,tzname:c.tz,highLat:Math.abs(+c.lat)>48?1:0};if(!cfg.located||cfg.country!==c.cc)o.method=METHOD[c.cc]||'mwl';await save(o);draw()}
+{const m=/code=(\d{6})/.exec(location.hash);if(m&&!me)pairWith(m[1],/iPhone/.test(navigator.userAgent)?'iPhone':'Phone');else poll()}
+</script>
+</body>
+</html>

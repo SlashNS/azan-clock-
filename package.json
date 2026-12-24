@@ -1,0 +1,10 @@
+{
+  "name": "azan-clock",
+  "private": true,
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
+    "check": "./check",
+    "check:all": "./check --all"
+  },
+  "devDependencies": { "adhan": "4.4.6", "playwright": "1.56.1" }
+}

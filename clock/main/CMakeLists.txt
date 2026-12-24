@@ -1,0 +1,10 @@
+set(WEB ${CMAKE_CURRENT_SOURCE_DIR}/../web)
+set(GZ ${CMAKE_CURRENT_BINARY_DIR})
+if(NOT CMAKE_BUILD_EARLY_EXPANSION)
+    foreach(f index.html cities.json)
+        execute_process(COMMAND ${PYTHON} -c "import gzip,sys;open(sys.argv[2],'wb').write(gzip.compress(open(sys.argv[1],'rb').read(),9,mtime=0))" ${WEB}/${f} ${GZ}/${f}.gz COMMAND_ERROR_IS_FATAL ANY)
+        set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${WEB}/${f})
+    endforeach()
+endif()
+idf_component_register(SRCS main.c board.c net.c INCLUDE_DIRS . EMBED_FILES ${GZ}/index.html.gz ${GZ}/cities.json.gz
+    PRIV_REQUIRES core ui lvgl mdns nvs_flash app_update esp_wifi esp_netif esp_event esp_http_server esp_http_client esp_timer esp_driver_i2c esp_driver_i2s esp_driver_gpio esp_driver_sdmmc sdmmc esp_lcd fatfs wear_levelling json mbedtls esp_app_format esp_psram pthread lwip bootloader_support esp_eth)
