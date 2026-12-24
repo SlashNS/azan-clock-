@@ -19,5 +19,9 @@ jobs:
       - run: git config --global --add safe.directory '*'
       - run: apt-get update && apt-get install -y zlib1g-dev libslirp0 libpixman-1-0 libsdl2-2.0-0 psmisc
       - run: npm ci --ignore-scripts && (cd app && npm ci) && npx playwright install --with-deps chromium
-      - run: python "$IDF_PATH/tools/idf_tools.py" install qemu-xtensa
-      - run: . "$IDF_PATH/export.sh" && ./check --all
+      - name: Get Espressif's chip emulator  # not the one from ESP-IDF 5.5.7, which crashes when a program runs from PSRAM
+        run: |
+          curl -fsSL --retry 3 -o /tmp/qemu.tar.xz https://github.com/espressif/qemu/releases/download/esp-develop-9.2.2-20261109/qemu-xtensa-softmmu-esp_develop_9.2.2_20261109-x86_64-linux-gnu.tar.xz
+          echo "fbc3bffa9fa71192847969a627a584aabe2e86d85bed4902a096ff06c2b8a815  /tmp/qemu.tar.xz" | sha256sum -c
+          tar xf /tmp/qemu.tar.xz -C /opt
+      - run: . "$IDF_PATH/export.sh" && QEMU=/opt/qemu/bin/qemu-system-xtensa ./check --all

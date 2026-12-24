@@ -16,7 +16,7 @@ npm install                 turns on the commit hook
 ./check --all               also builds the clock's real software and runs it in Espressif's chip emulator
 ```
 
-You need Linux or macOS with Node 22, a C compiler, zlib, Chrome (or `npx playwright install chromium`), and `IDF_PATH` pointing to [ESP-IDF 5.5.7](https://docs.espressif.com/projects/esp-idf/en/v5.5.7/esp32s3/get-started/). `--all` also needs `QEMU` pointing to Espressif's `qemu-system-xtensa`, or that program on your path.
+You need Linux or macOS with Node 22, a C compiler, zlib, Chrome (or `npx playwright install chromium`), and `IDF_PATH` pointing to [ESP-IDF 5.5.7](https://docs.espressif.com/projects/esp-idf/en/v5.5.7/esp32s3/get-started/). `--all` also needs `QEMU` pointing to `qemu-system-xtensa` from [Espressif's release 20261109](https://github.com/espressif/qemu/releases/tag/esp-develop-9.2.2-20261109) or newer. The older one that comes with ESP-IDF 5.5.7 crashes with this software.
 
 `./check` runs before every commit and a failure stops the commit. GitHub runs `./check --all` on every push. To stop untested code from being merged, open the repo's Settings, then Rules, and require the **check** job on `main`.
 
