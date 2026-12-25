@@ -38,7 +38,7 @@ static void *serve(void *a) {
 static bool show_code = true;  // as if the clock's Phone setup page were open
 static void *ticks(void *a) { (void)a; for (;;) { app_tick(plat_now()); if (show_code) { static char was[7]; char c[7]; if (pair_show(c) && strcmp(c, was)) { FILE *f = fopen("/tmp/azclock-code", "w"); if (f) { fputs(c, f); fclose(f); } strcpy(was, c); } } usleep(200000); } return NULL; }
 int main(int argc, char **argv) {
-    signal(SIGPIPE, SIG_IGN); for (int i = 1; i < argc; i++) { if (!strcmp(argv[i], "--ap")) pc_ap = true; if (!strcmp(argv[i], "--notime")) pc_time_ok = false; if (!strcmp(argv[i], "--nocode")) show_code = false; }
+    signal(SIGPIPE, SIG_IGN); for (int i = 1; i < argc; i++) { if (!strcmp(argv[i], "--ap")) pc_ap = true; if (!strcmp(argv[i], "--notime")) pc_time_ok = false; if (!strcmp(argv[i], "--nocode")) show_code = false; if (!strcmp(argv[i], "--at") && i + 1 < argc) pc_shift = atoll(argv[++i]) - time(NULL); }
     mkdir(pc_dir, 0755); app_init(); pthread_t t; pthread_create(&t, NULL, ticks, NULL);
     int s = socket(AF_INET, SOCK_STREAM, 0), one = 1; setsockopt(s, SOL_SOCKET, SO_REUSEADDR, &one, sizeof one); struct sockaddr_in a = { .sin_family = AF_INET, .sin_port = htons(8080), .sin_addr.s_addr = htonl(INADDR_LOOPBACK) }; if (bind(s, (void *)&a, sizeof a) || listen(s, 16)) { perror("port 8080"); return 1; }
     char code[7]; pair_show(code); printf("http://localhost:8080  pairing code %s (newest in /tmp/azclock-code)\n", code); fflush(stdout); for (;;) { int c = accept(s, NULL, NULL); if (c >= 0) { pthread_create(&t, NULL, serve, (void *)(intptr_t)c); pthread_detach(t); } }

@@ -7,6 +7,7 @@ const { chromium } = require(process.env.PW || 'playwright'); const fs = require
   const shot = n => p.screenshot({ path: `${out}/${n}.png` }); const api = u => p.evaluate(u => api(u), u);
   const must = (c, m) => { if (!c) throw Error('FAILED: ' + m); console.log('ok   ' + m); };
   const code = () => { const c = fs.readFileSync('/tmp/azclock-code', 'utf8'); return c; };
+  await p.clock.setSystemTime(1798048000000);  // a quiet morning, hours from any azan. The page gives this time to the clock
   await p.goto('http://localhost:8080/'); await p.waitForSelector('#code'); must(true, 'a new phone is asked for the code'); must((await p.evaluate(() => fetch('/api/state').then(r => r.status))) === 404 && (await p.evaluate(() => fetch('/api/settings', { method: 'POST', body: '{"h24":true}' }).then(r => r.status))) === 404, 'an unpaired phone can read and change nothing');
   await shot('w0_pair'); await p.fill('#code', code() === '111111' ? '222222' : '111111'); await p.click('#pair'); await p.waitForSelector('text=That code isn'); must(true, 'a wrong code is refused');
   await p.fill('#code', code()); await p.click('#pair'); await p.waitForSelector('#scan'); must((await p.textContent('#main')).includes('Not connected yet'), 'first visit opens Setup');

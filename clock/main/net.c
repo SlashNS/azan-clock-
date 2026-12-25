@@ -57,7 +57,7 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data) {
         if (ap_on) ap_off_at = esp_timer_get_time() + 120 * 1000000LL;  // leave the phone time to read the new address
     }
 }
-static void synced(struct timeval *tv) { time_trusted = true; board_rtc_set(tv->tv_sec); app_settings_changed(false); ESP_LOGI(TAG, "time set from the internet"); }
+__attribute__((unused)) static void synced(struct timeval *tv) { time_trusted = true; board_rtc_set(tv->tv_sec); app_settings_changed(false); ESP_LOGI(TAG, "time set from the internet"); }
 void plat_wifi_get(plat_wifi_t *w) {
     memset(w, 0, sizeof *w); snprintf(w->host, sizeof w->host, "%s.local", host); bool setup = ap_on && !up; w->mode = setup ? 3 : up ? 2 : *ssid ? 1 : 0;
     strlcpy(w->ssid, setup ? ap_name : ssid, sizeof w->ssid); strlcpy(w->ip, setup ? "192.168.4.1" : sta_ip, sizeof w->ip); strlcpy(w->pass, ap_pass, sizeof w->pass);
@@ -213,7 +213,9 @@ void net_start(void) {
         esp_wifi_set_storage(WIFI_STORAGE_RAM); esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, on_event, NULL); esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, on_event, NULL); esp_wifi_set_mode(WIFI_MODE_STA); esp_wifi_start(); esp_wifi_set_ps(WIFI_PS_MIN_MODEM); if (*ssid) { down_since = esp_timer_get_time(); sta_connect(); }
         xTaskCreatePinnedToCore(net_task, "net", 5120, NULL, 4, NULL, 0); xTaskCreatePinnedToCore(dns_task, "names", 3072, NULL, 3, NULL, 0);
     } else ESP_LOGW(TAG, "no Wi-Fi radio");
+#ifndef CONFIG_AZAN_EMULATOR  // the emulator tests set the time themselves, so they don't depend on the time of day
     esp_sntp_config_t s = ESP_NETIF_SNTP_DEFAULT_CONFIG_MULTIPLE(3, ESP_SNTP_SERVER_LIST("pool.ntp.org", "time.google.com", "time.cloudflare.com")); s.sync_cb = synced; s.renew_servers_after_new_IP = false; esp_netif_sntp_init(&s);
+#endif
     if (mdns_init() == ESP_OK) { mdns_hostname_set(host); mdns_instance_name_set("Azan clock"); mdns_service_add(NULL, "_http", "_tcp", 80, NULL, 0); }
     web_start();
 }

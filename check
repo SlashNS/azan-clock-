@@ -28,7 +28,7 @@ image; step "clock: start" clock; step "clock: attacks on pairing, messages and 
 step "clock: start as new" clock --ap --notime; step "clock: web page, in a browser" node clock/host/test/page_test.cjs; step "clock: no memory errors" clean
 step "app: iPhone and Android bundles" bash -c "cd app && npx expo export -p ios -p android --output-dir $L/native"
 step "app: browser copy for tests" bash -c "cd app && EXPO_PUBLIC_TEST_HOST=localhost:8080 EXPO_PUBLIC_TEST_UPDATES=http://localhost:8133 npx expo export -p web --output-dir $L/web"
-step "clock: start" clock; WEB=$L/web step "app: every screen, against the clock's code and the demo" node app/test/app_test.cjs; step "clock: no memory errors" clean
+step "clock: start on a quiet morning" clock --at 1798048000; WEB=$L/web step "app: every screen, against the clock's code and the demo" node app/test/app_test.cjs; step "clock: no memory errors" clean
 if [ -n "$ALL" ]; then
   B=${BUILDS:-$R/clock/build}; mkdir -p "$B"
   command -v idf.py > /dev/null || [ -f "$IDF_PATH/tools/idf.py" ] || { echo "ESP-IDF isn't set up. Run its export.sh first."; exit 1; }; idf() { python "$IDF_PATH/tools/idf.py" "$@"; }
